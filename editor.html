@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trình Tạo Thiệp Noel (Nhúng sẵn MP3)</title>
+  <style>
+    :root{
+      --accent:#d62828; --gold:#f4c430; --shadow:rgba(0,0,0,0.38);
+    }
+    *{box-sizing:border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{
+      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(circle at top, #1b4332 0%, #0d261c 55%, #2b0b0e 100%);
+      padding:48px 24px 32px; overflow:hidden; position:relative;
+    }
+
+    .lights{
+      position:fixed; top:0; left:0; width:100%; display:flex; justify-content:space-around;
+      padding:0 10px; pointer-events:none; z-index:50;
+    }
+    .lights:before{
+      content:''; position:absolute; top:0; left:0; right:0; height:12px;
+      border-bottom:2px solid rgba(255,255,255,0.22); border-radius:0 0 50% 50%;
+    }
+    .bulb{
+      width:12px; height:18px; border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;
+      margin-top:8px; position:relative; animation:twinkle 1.6s infinite alternate;
+    }
+    .bulb:before{
+      content:''; position:absolute; top:-4px; left:3px; width:6px; height:5px;
+      background:#2c3e50; border-radius:2px;
+    }
+    .bulb:nth-child(4n+1){background:#ff4d4d; box-shadow:0 0 14px #ff4d4d; animation-delay:0s}
+    .bulb:nth-child(4n+2){background:#ffd166; box-shadow:0 0 14px #ffd166; animation-delay:.4s}
+    .bulb:nth-child(4n+3){background:#06d6a0; box-shadow:0 0 14px #06d6a0; animation-delay:.8s}
+    .bulb:nth-child(4n+4){background:#4cc9f0; box-shadow:0 0 14px #4cc9f0; animation-delay:1.2s}
+
+    .wrap{width:100%; max-width:95%; display:flex; align-items:center; justify-content:center; position:relative; z-index:10}
+    .note-wrap{position:relative; display:flex; align-items:center; justify-content:center; padding:28px; max-width:580px; width:100%}
+    .note{
+      width:100%; min-height:360px; background:#fffdf5; border-radius:20px; padding:34px 32px 28px;
+      box-shadow: 0 20px 45px var(--shadow), 0 0 0 4px rgba(244,196,48,0.35);
+      border: 2px dashed rgba(214,40,40,0.35);
+      transform: rotate(-1.5deg); transition:all .3s ease; position:relative;
+      animation:float 4.5s ease-in-out infinite;
+    }
+    .note-badge{
+      position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+      width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#d62828,#9b1b1b);
+      border:3px solid #f4c430; display:flex; align-items:center; justify-content:center;
+      font-size:24px; box-shadow:0 6px 15px rgba(0,0,0,0.3);
+    }
+    .corner-deco{position:absolute; bottom:12px; right:16px; font-size:22px; opacity:0.85; pointer-events:none}
+    .note .title{font-size:23px; font-weight:700; margin:8px 0 12px; color:#9b1b1b; text-align:center}
+    .note .content{white-space:pre-wrap; font-size:17.5px; line-height:1.55; color:#2b2b2b}
+    .note .signature{text-align:center; margin-top:24px; font-size:14.5px; color:#7a2e2e; font-style:italic; font-weight:600}
+
+    .edit-btn{
+      position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%;
+      background:var(--accent); border:2px solid var(--gold); cursor:pointer; display:flex; align-items:center;
+      justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.3);
+      transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index:20;
+    }
+    .edit-btn:hover{transform:scale(1.15) rotate(90deg)}
+    .edit-btn svg{width:20px; height:20px; fill:white}
+
+    .panel{
+      background:rgba(255,255,255,0.96); border-radius:14px; padding:18px; box-shadow:0 14px 36px rgba(0,0,0,0.35);
+      display:none; position:fixed; top:52%; right:24px; transform:translateY(-50%); width:350px; max-height:86vh; overflow-y:auto;
+      z-index:100; backdrop-filter:blur(10px); border:2px solid rgba(244,196,48,0.5);
+    }
+    .panel.show{display:block; animation:slideInRight 0.35s ease}
+    .panel h3{margin:0 0 10px 0; color:#9b1b1b}
+    label{display:block; font-size:13px; margin:10px 0 5px; font-weight:600; color:#333}
+    input[type=text], textarea, select{width:100%; padding:9px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px}
+    input[type=file]{width:100%; font-size:12.5px; padding:6px; border:1px dashed #ccc; border-radius:8px; background:#fafafa; cursor:pointer}
+    input[type=text]:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(214,40,40,0.12)}
+    textarea{min-height:95px; resize:vertical}
+    .file-status{font-size:11.5px; color:#1b4332; margin-top:4px; font-weight:600}
+    .hint{font-size:11.5px; color:#666; margin-top:3px; line-height:1.35}
+
+    .btn{appearance:none; border:0; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600; transition:all .2s ease; font-size:13px}
+    .btn:hover{transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.18)}
+    .btn-primary{background:linear-gradient(135deg,#d62828,#a4161a); color:white; width:100%; margin-top:8px}
+    .btn-ghost{background:#f8f9fa; border:1px solid #ddd; flex:1; color:#333}
+
+    .colors, .icons{display:flex; gap:8px; margin-top:6px; flex-wrap:wrap}
+    .swatch{width:34px; height:34px; border-radius:8px; cursor:pointer; border:2px solid rgba(0,0,0,0.12); position:relative; transition:transform .2s}
+    .swatch:hover{transform:scale(1.12)}
+    .swatch.active{border-color:#d62828}
+    .swatch.active:after{content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#9b1b1b; font-weight:bold}
+
+    .icon-btn{width:38px; height:38px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:20px; cursor:pointer; transition:all .2s}
+    .icon-btn:hover{transform:scale(1.1)}
+    .icon-btn.active{border:2px solid #d62828; background:#fff0f0}
+
+    .snowflake{
+      position:fixed; top:-20px; color:rgba(255,255,255,0.88); user-select:none; pointer-events:none;
+      z-index:5; text-shadow:0 0 6px rgba(255,255,255,0.7); animation:snowfall linear infinite;
+    }
+
+    @keyframes twinkle{from{opacity:0.45; transform:scale(0.92)} to{opacity:1; transform:scale(1.08)}}
+    @keyframes slideInRight{from{opacity:0; transform:translateY(-50%) translateX(30px)} to{opacity:1; transform:translateY(-50%) translateX(0)}}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-9px) rotate(-1.5deg)}}
+    @keyframes snowfall{
+      0%{transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:0.95}
+      100%{transform:translateY(110vh) translateX(40px) rotate(360deg); opacity:0.25}
+    }
+
+    @media (max-width:880px){
+      .note{min-height:320px; padding:32px 22px 24px}
+      .panel{right:12px; left:12px; width:auto; top:auto; bottom:12px; transform:none; max-height:72vh}
+    }
+  </style>
+</head>
+<body>
+  <div class="lights" id="lights"></div>
+
+  <div class="wrap">
+    <div class="note-wrap">
+      <div id="note" class="note">
+        <div class="note-badge" id="noteBadge">🎄</div>
+        <div class="title" id="noteTitle">Chúc bạn thi thật tốt! 🎅</div>
+        <div class="content" id="noteContent">Chúc bạn giữ vững tinh thần tự tin, bình tĩnh và làm bài thật xuất sắc trong kỳ thi sắp tới! Giáng Sinh đang đến gần, mong rằng mọi may mắn và kết quả rực rỡ nhất sẽ đến với bạn.</div>
+        <div class="signature" id="noteSignature">❄️ Gửi lời chúc ấm áp ❄️</div>
+        <div class="corner-deco">🎁✨</div>
+      </div>
+      <button id="editBtn" class="edit-btn" title="Mở/Đóng bảng chỉnh sửa">
+        <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
+      </button>
+    </div>
+
+    <div class="panel show">
+      <h3>🎄 Soạn Thiệp & Nhúng MP3</h3>
+
+      <label for="pageTitleInput">Tiêu đề tab trình duyệt</label>
+      <input id="pageTitleInput" type="text" value="Lời Chúc Thi Tốt 🎄">
+
+      <label>Biểu tượng đầu thiệp</label>
+      <div class="icons">
+        <button class="icon-btn active" data-icon="🎄">🎄</button>
+        <button class="icon-btn" data-icon="🎅">🎅</button>
+        <button class="icon-btn" data-icon="⛄">⛄</button>
+        <button class="icon-btn" data-icon="🦌">🦌</button>
+        <button class="icon-btn" data-icon="🎁">🎁</button>
+        <button class="icon-btn" data-icon="❄️">❄️</button>
+      </div>
+
+      <label for="titleInput">Tiêu đề lời chúc</label>
+      <input id="titleInput" type="text" value="Chúc bạn thi thật tốt! 🎅">
+
+      <label for="contentInput">Nội dung lời chúc</label>
+      <textarea id="contentInput">Chúc bạn giữ vững tinh thần tự tin, bình tĩnh và làm bài thật xuất sắc trong kỳ thi sắp tới! Giáng Sinh đang đến gần, mong rằng mọi may mắn và kết quả rực rỡ nhất sẽ đến với bạn.</textarea>
+
+      <label for="signatureInput">Chữ ký</label>
+      <input id="signatureInput" type="text" value="❄️ Gửi lời chúc ấm áp ❄️">
+
+      <label for="voiceFile">🎙️ Chọn file giọng đọc (.mp3 / .m4a)</label>
+      <input id="voiceFile" type="file" accept="audio/*">
+      <div id="voiceStatus" class="file-status"></div>
+
+      <label for="musicFile">🎵 Chọn file nhạc nền (.mp3)</label>
+      <input id="musicFile" type="file" accept="audio/*">
+      <div id="musicStatus" class="file-status"></div>
+      <div class="hint">File MP3 sẽ được nhúng trực tiếp vào index.html. Nên chọn file nhẹ (dưới 5MB) để điện thoại tải nhanh.</div>
+
+      <label>Màu giấy thiệp</label>
+      <div class="colors">
+        <button class="swatch active" data-color="#fffdf5" style="background:#fffdf5"></button>
+        <button class="swatch" data-color="#ffe5e5" style="background:#ffe5e5"></button>
+        <button class="swatch" data-color="#e3f4ea" style="background:#e3f4ea"></button>
+        <button class="swatch" data-color="#fff6d6" style="background:#fff6d6"></button>
+        <button class="swatch" data-color="#e6f4ff" style="background:#e6f4ff"></button>
+        <button class="swatch" data-color="#f5e6cc" style="background:#f5e6cc"></button>
+      </div>
+
+      <label for="fontSelect">Phông chữ</label>
+      <select id="fontSelect">
+        <option value="Inter, system-ui, -apple-system, 'Segoe UI', Roboto">Inter (Hiện đại)</option>
+        <option value="'Segoe Script', cursive">Segoe Script (Viết tay)</option>
+        <option value="Georgia, 'Times New Roman', serif">Georgia (Cổ điển)</option>
+      </select>
+
+      <div style="margin-top:14px">
+        <button id="downloadBtn" class="btn btn-primary">⬇ Tải bản chỉ xem (index.html)</button>
+        <div style="display:flex; gap:8px; margin-top:8px">
+          <button id="saveBtn" class="btn btn-ghost">Lưu nháp chữ</button>
+          <button id="resetBtn" class="btn btn-ghost">Đặt lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'noel_embedded_mp3_v3';
+
+const lightsEl = document.getElementById('lights');
+for (let i = 0; i < 16; i++) {
+  const b = document.createElement('div');
+  b.className = 'bulb';
+  lightsEl.appendChild(b);
+}
+
+const snowChars = ['❄', '❅', '❆', '•'];
+for (let i = 0; i < 28; i++) {
+  const f = document.createElement('div');
+  f.className = 'snowflake';
+  f.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+  f.style.left = (Math.random() * 100) + 'vw';
+  f.style.fontSize = (10 + Math.random() * 14) + 'px';
+  f.style.animationDuration = (6 + Math.random() * 8) + 's';
+  f.style.animationDelay = (Math.random() * 8) + 's';
+  document.body.appendChild(f);
+}
+
+const note = document.getElementById('note');
+const badgeEl = document.getElementById('noteBadge');
+const titleEl = document.getElementById('noteTitle');
+const contentEl = document.getElementById('noteContent');
+const signatureEl = document.getElementById('noteSignature');
+
+const pageTitleInput = document.getElementById('pageTitleInput');
+const titleInput = document.getElementById('titleInput');
+const contentInput = document.getElementById('contentInput');
+const signatureInput = document.getElementById('signatureInput');
+const fontSelect = document.getElementById('fontSelect');
+const swatches = document.querySelectorAll('.swatch');
+const iconBtns = document.querySelectorAll('.icon-btn');
+
+let currentBg = '#fffdf5';
+let currentIcon = '🎄';
+let voiceDataUrl = '';
+let musicDataUrl = '';
+
+// Đọc file MP3 sang Base64 để nhúng thẳng vào HTML
+function readAudioFile(inputEl, statusEl, callback) {
+  inputEl.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) {
+      callback('');
+      statusEl.textContent = '';
+      return;
+    }
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+    statusEl.textContent = `⏳ Đang xử lý ${file.name} (${sizeMB} MB)...`;
+    const reader = new FileReader();
+    reader.onload = () => {
+      callback(reader.result);
+      statusEl.textContent = `✓ Đã nhúng: ${file.name} (${sizeMB} MB)`;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+readAudioFile(document.getElementById('voiceFile'), document.getElementById('voiceStatus'), val => voiceDataUrl = val);
+readAudioFile(document.getElementById('musicFile'), document.getElementById('musicStatus'), val => musicDataUrl = val);
+
+function escapeHTML(str) {
+  return str.replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function updatePreview() {
+  badgeEl.textContent = currentIcon;
+  titleEl.textContent = titleInput.value;
+  contentEl.textContent = contentInput.value;
+  signatureEl.textContent = signatureInput.value;
+  note.style.background = currentBg;
+  note.style.fontFamily = fontSelect.value;
+}
+
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved) {
+  const s = JSON.parse(saved);
+  pageTitleInput.value = s.pageTitle || 'Lời Chúc Thi Tốt 🎄';
+  titleInput.value = s.title || '';
+  contentInput.value = s.content || '';
+  signatureInput.value = s.signature || '';
+  currentBg = s.bg || '#fffdf5';
+  currentIcon = s.icon || '🎄';
+  fontSelect.value = s.font || fontSelect.options[0].value;
+  swatches.forEach(sw => sw.classList.toggle('active', sw.dataset.color === currentBg));
+  iconBtns.forEach(ib => ib.classList.toggle('active', ib.dataset.icon === currentIcon));
+}
+updatePreview();
+
+[titleInput, contentInput, signatureInput].forEach(el => el.addEventListener('input', updatePreview));
+fontSelect.addEventListener('change', updatePreview);
+
+swatches.forEach(sw => {
+  sw.addEventListener('click', () => {
+    swatches.forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    currentBg = sw.dataset.color;
+    updatePreview();
+  });
+});
+
+iconBtns.forEach(ib => {
+  ib.addEventListener('click', () => {
+    iconBtns.forEach(i => i.classList.remove('active'));
+    ib.classList.add('active');
+    currentIcon = ib.dataset.icon;
+    updatePreview();
+  });
+});
+
+document.getElementById('editBtn').addEventListener('click', () => {
+  document.querySelector('.panel').classList.toggle('show');
+});
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    pageTitle: pageTitleInput.value,
+    title: titleInput.value,
+    content: contentInput.value,
+    signature: signatureInput.value,
+    bg: currentBg,
+    icon: currentIcon,
+    font: fontSelect.value
+  }));
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = 'Đã lưu ✓';
+  setTimeout(() => btn.textContent = 'Lưu nháp chữ', 1200);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Đặt lại nội dung mặc định?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+});
+
+// XUẤT FILE CHỈ XEM (READ-ONLY) ĐÃ NHÚNG SẴN MP3 BÊN TRONG
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const safePageTitle = escapeHTML(pageTitleInput.value || 'Lời Chúc Giáng Sinh');
+  const safeTitle = escapeHTML(titleInput.value);
+  const safeContent = escapeHTML(contentInput.value);
+  const safeSignature = escapeHTML(signatureInput.value);
+  const safeFont = fontSelect.value;
+
+  const hasVoice = Boolean(voiceDataUrl);
+  const hasMusic = Boolean(musicDataUrl);
+
+  const readOnlyHTML = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${safePageTitle}</title>
+  <style>
+    :root{ --accent:#d62828; --gold:#f4c430; --shadow:rgba(0,0,0,0.4); }
+    *{box-sizing:border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial}
+    body{
+      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(circle at top, #1b4332 0%, #0d261c 55%, #2b0b0e 100%);
+      padding:48px 20px 24px; overflow:hidden;
+    }
+    .overlay{
+      position:fixed; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      background: radial-gradient(circle at center, rgba(27,67,50,0.96), rgba(13,38,28,0.98));
+      text-align:center; padding:24px; transition:opacity .6s ease, visibility .6s ease;
+    }
+    .overlay.hidden{opacity:0; visibility:hidden; pointer-events:none}
+    .gift-icon{font-size:68px; animation:bounce 1.6s infinite; margin-bottom:14px}
+    .overlay h2{color:#fffdf5; margin:0 0 8px; font-size:24px}
+    .overlay p{color:#d8f3dc; margin:0 0 24px; font-size:15px}
+    .open-btn{
+      background:linear-gradient(135deg,#d62828,#a4161a); color:white; border:2px solid var(--gold);
+      padding:14px 30px; border-radius:999px; font-size:17px; font-weight:700; cursor:pointer;
+      box-shadow:0 8px 25px rgba(214,40,40,0.5); transition:transform .2s ease;
+    }
+    .open-btn:hover{transform:scale(1.06)}
+    .lights{
+      position:fixed; top:0; left:0; width:100%; display:flex; justify-content:space-around;
+      padding:0 8px; pointer-events:none; z-index:50;
+    }
+    .lights:before{
+      content:''; position:absolute; top:0; left:0; right:0; height:12px;
+      border-bottom:2px solid rgba(255,255,255,0.22); border-radius:0 0 50% 50%;
+    }
+    .bulb{
+      width:12px; height:18px; border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;
+      margin-top:8px; position:relative; animation:twinkle 1.6s infinite alternate;
+    }
+    .bulb:before{content:''; position:absolute; top:-4px; left:3px; width:6px; height:5px; background:#2c3e50; border-radius:2px}
+    .bulb:nth-child(4n+1){background:#ff4d4d; box-shadow:0 0 14px #ff4d4d; animation-delay:0s}
+    .bulb:nth-child(4n+2){background:#ffd166; box-shadow:0 0 14px #ffd166; animation-delay:.4s}
+    .bulb:nth-child(4n+3){background:#06d6a0; box-shadow:0 0 14px #06d6a0; animation-delay:.8s}
+    .bulb:nth-child(4n+4){background:#4cc9f0; box-shadow:0 0 14px #4cc9f0; animation-delay:1.2s}
+    .note-wrap{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; max-width:540px; z-index:10}
+    .note{
+      width:100%; min-height:340px; background:${currentBg}; font-family:${safeFont};
+      border-radius:20px; padding:36px 28px 26px;
+      box-shadow: 0 20px 45px var(--shadow), 0 0 0 4px rgba(244,196,48,0.38);
+      border: 2px dashed rgba(214,40,40,0.35);
+      position:relative; animation:float 4.5s ease-in-out infinite;
+    }
+    .note-badge{
+      position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+      width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#d62828,#9b1b1b);
+      border:3px solid #f4c430; display:flex; align-items:center; justify-content:center;
+      font-size:24px; box-shadow:0 6px 15px rgba(0,0,0,0.3);
+    }
+    .corner-deco{position:absolute; bottom:12px; right:16px; font-size:22px; opacity:0.85; pointer-events:none}
+    .note .title{font-size:23px; font-weight:700; margin:8px 0 12px; color:#9b1b1b; text-align:center}
+    .note .content{white-space:pre-wrap; font-size:17.5px; line-height:1.55; color:#2b2b2b}
+    .note .signature{text-align:center; margin-top:22px; font-size:14.5px; color:#7a2e2e; font-style:italic; font-weight:600}
+    .voice-bar{display:flex; justify-content:center; margin-top:18px}
+    .voice-btn{
+      background:rgba(214,40,40,0.1); color:#9b1b1b; border:1.5px solid rgba(214,40,40,0.35);
+      padding:8px 16px; border-radius:999px; font-size:13.5px; font-weight:600; cursor:pointer;
+      display:inline-flex; align-items:center; gap:6px; transition:all .2s ease;
+    }
+    .voice-btn:hover{background:rgba(214,40,40,0.18)}
+    .voice-btn.speaking{background:#d62828; color:white; border-color:#d62828}
+    .music-btn{
+      position:fixed; bottom:22px; left:22px; width:50px; height:50px; border-radius:50%;
+      background:linear-gradient(135deg,#d62828,#9b1b1b); border:2px solid var(--gold);
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 6px 20px rgba(0,0,0,0.35); z-index:200; transition:transform .3s ease;
+    }
+    .music-btn:hover{transform:scale(1.1)}
+    .music-btn svg{width:20px; height:20px; fill:white}
+    .music-btn.playing{animation:pulse 1.6s ease-in-out infinite}
+    .snowflake{
+      position:fixed; top:-20px; color:rgba(255,255,255,0.9); user-select:none; pointer-events:none;
+      z-index:5; text-shadow:0 0 6px rgba(255,255,255,0.7); animation:snowfall linear infinite;
+    }
+    @keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)}}
+    @keyframes twinkle{from{opacity:0.45; transform:scale(0.92)} to{opacity:1; transform:scale(1.08)}}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-9px) rotate(-1.5deg)}}
+    @keyframes pulse{0%,100%{box-shadow:0 6px 20px rgba(0,0,0,0.35)} 50%{box-shadow:0 0 28px rgba(244,196,48,0.8)}}
+    @keyframes snowfall{
+      0%{transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:0.95}
+      100%{transform:translateY(110vh) translateX(40px) rotate(360deg); opacity:0.2}
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay">
+    <div class="gift-icon">🎁</div>
+    <h2>Bạn có một lời chúc đặc biệt!</h2>
+    <p>Hãy bật âm lượng điện thoại để nghe nhé 🔊</p>
+    <button class="open-btn" id="openBtn">🎄 Mở thiệp ngay</button>
+  </div>
+
+  <div class="lights" id="lights"></div>
+
+  ${hasMusic ? `<button id="musicBtn" class="music-btn" aria-label="Bật/tắt nhạc nền" title="Nhạc nền">
+    <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+    <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"></path></svg>
+  </button>
+  <audio id="bgMusic" loop src="${musicDataUrl}"></audio>` : ''}
+
+  ${hasVoice ? `<audio id="voiceAudio" preload="auto" src="${voiceDataUrl}"></audio>` : ''}
+
+  <div class="note-wrap">
+    <div class="note">
+      <div class="note-badge">${currentIcon}</div>
+      <div class="title">${safeTitle}</div>
+      <div class="content">${safeContent}</div>
+      <div class="signature">${safeSignature}</div>
+      ${hasVoice ? `<div class="voice-bar"><button id="voiceBtn" class="voice-btn">🔊 Nghe lại lời chúc</button></div>` : ''}
+      <div class="corner-deco">🎁✨</div>
+    </div>
+  </div>
+
+  <script>
+    const lightsEl = document.getElementById('lights');
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('div');
+      b.className = 'bulb';
+      lightsEl.appendChild(b);
+    }
+
+    const overlay = document.getElementById('overlay');
+    const openBtn = document.getElementById('openBtn');
+    const voiceAudio = document.getElementById('voiceAudio');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+
+    function setMusicUI(playing) {
+      if (!musicBtn) return;
+      musicBtn.classList.toggle('playing', playing);
+      playIcon.style.display = playing ? 'none' : 'block';
+      pauseIcon.style.display = playing ? 'block' : 'none';
+    }
+
+    function setVoiceUI(playing) {
+      if (!voiceBtn) return;
+      voiceBtn.classList.toggle('speaking', playing);
+      voiceBtn.textContent = playing ? '⏸ Đang phát lời chúc...' : '🔊 Nghe lại lời chúc';
+    }
+
+    openBtn.addEventListener('click', () => {
+      overlay.classList.add('hidden');
+      if (bgMusic) {
+        bgMusic.volume = voiceAudio ? 0.15 : 0.35;
+        bgMusic.play().then(() => setMusicUI(true)).catch(() => {});
+      }
+      if (voiceAudio) {
+        voiceAudio.volume = 1.0;
+        voiceAudio.play().then(() => setVoiceUI(true)).catch(() => {});
+      }
+    });
+
+    if (voiceAudio && voiceBtn) {
+      voiceAudio.addEventListener('ended', () => {
+        setVoiceUI(false);
+        if (bgMusic && !bgMusic.paused) bgMusic.volume = 0.35;
+      });
+      voiceBtn.addEventListener('click', () => {
+        if (voiceAudio.paused) {
+          if (bgMusic) bgMusic.volume = 0.15;
+          voiceAudio.currentTime = 0;
+          voiceAudio.play().then(() => setVoiceUI(true));
+        } else {
+          voiceAudio.pause();
+          setVoiceUI(false);
+          if (bgMusic && !bgMusic.paused) bgMusic.volume = 0.35;
+        }
+      });
+    }
+
+    if (musicBtn && bgMusic) {
+      musicBtn.addEventListener('click', () => {
+        if (bgMusic.paused) {
+          bgMusic.volume = (!voiceAudio || voiceAudio.paused) ? 0.35 : 0.15;
+          bgMusic.play().then(() => setMusicUI(true));
+        } else {
+          bgMusic.pause();
+          setMusicUI(false);
+        }
+      });
+    }
+
+    const snowChars = ['❄', '❅', '❆', '•'];
+    for (let i = 0; i < 36; i++) {
+      const f = document.createElement('div');
+      f.className = 'snowflake';
+      f.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.fontSize = (10 + Math.random() * 16) + 'px';
+      f.style.animationDuration = (5 + Math.random() * 9) + 's';
+      f.style.animationDelay = (Math.random() * 8) + 's';
+      document.body.appendChild(f);
+    }
+  <\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([readOnlyHTML], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'index.html';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
