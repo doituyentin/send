@@ -2,115 +2,107 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Trình Tạo Thiệp Noel (Nhúng sẵn MP3)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Trình Tạo Thiệp Noel (Tối ưu Mobile)</title>
   <style>
     :root{
       --accent:#d62828; --gold:#f4c430; --shadow:rgba(0,0,0,0.38);
     }
-    *{box-sizing:border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    *{box-sizing:border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; -webkit-tap-highlight-color:transparent}
     body{
-      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center;
       background: radial-gradient(circle at top, #1b4332 0%, #0d261c 55%, #2b0b0e 100%);
-      padding:48px 24px 32px; overflow:hidden; position:relative;
+      padding:48px 16px 32px; overflow-x:hidden; overflow-y:auto; position:relative;
     }
 
     .lights{
       position:fixed; top:0; left:0; width:100%; display:flex; justify-content:space-around;
-      padding:0 10px; pointer-events:none; z-index:50;
+      padding:0 6px; pointer-events:none; z-index:50;
     }
     .lights:before{
       content:''; position:absolute; top:0; left:0; right:0; height:12px;
       border-bottom:2px solid rgba(255,255,255,0.22); border-radius:0 0 50% 50%;
     }
     .bulb{
-      width:12px; height:18px; border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;
+      width:10px; height:15px; border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;
       margin-top:8px; position:relative; animation:twinkle 1.6s infinite alternate;
     }
     .bulb:before{
-      content:''; position:absolute; top:-4px; left:3px; width:6px; height:5px;
+      content:''; position:absolute; top:-4px; left:2px; width:6px; height:4px;
       background:#2c3e50; border-radius:2px;
     }
-    .bulb:nth-child(4n+1){background:#ff4d4d; box-shadow:0 0 14px #ff4d4d; animation-delay:0s}
-    .bulb:nth-child(4n+2){background:#ffd166; box-shadow:0 0 14px #ffd166; animation-delay:.4s}
-    .bulb:nth-child(4n+3){background:#06d6a0; box-shadow:0 0 14px #06d6a0; animation-delay:.8s}
-    .bulb:nth-child(4n+4){background:#4cc9f0; box-shadow:0 0 14px #4cc9f0; animation-delay:1.2s}
+    .bulb:nth-child(4n+1){background:#ff4d4d; box-shadow:0 0 10px #ff4d4d; animation-delay:0s}
+    .bulb:nth-child(4n+2){background:#ffd166; box-shadow:0 0 10px #ffd166; animation-delay:.4s}
+    .bulb:nth-child(4n+3){background:#06d6a0; box-shadow:0 0 10px #06d6a0; animation-delay:.8s}
+    .bulb:nth-child(4n+4){background:#4cc9f0; box-shadow:0 0 10px #4cc9f0; animation-delay:1.2s}
 
-    .wrap{width:100%; max-width:95%; display:flex; align-items:center; justify-content:center; position:relative; z-index:10}
-    .note-wrap{position:relative; display:flex; align-items:center; justify-content:center; padding:28px; max-width:580px; width:100%}
+    .wrap{width:100%; max-width:98%; display:flex; align-items:center; justify-content:center; position:relative; z-index:10}
+    .note-wrap{position:relative; display:flex; align-items:center; justify-content:center; padding:24px 8px; max-width:520px; width:100%}
     .note{
-      width:100%; min-height:360px; background:#fffdf5; border-radius:20px; padding:34px 32px 28px;
-      box-shadow: 0 20px 45px var(--shadow), 0 0 0 4px rgba(244,196,48,0.35);
+      width:100%; min-height:320px; background:#fffdf5; border-radius:20px; padding:34px 22px 24px;
+      box-shadow: 0 16px 36px var(--shadow), 0 0 0 3px rgba(244,196,48,0.35);
       border: 2px dashed rgba(214,40,40,0.35);
-      transform: rotate(-1.5deg); transition:all .3s ease; position:relative;
+      transition:all .3s ease; position:relative;
       animation:float 4.5s ease-in-out infinite;
     }
     .note-badge{
       position:absolute; top:-22px; left:50%; transform:translateX(-50%);
-      width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#d62828,#9b1b1b);
+      width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#d62828,#9b1b1b);
       border:3px solid #f4c430; display:flex; align-items:center; justify-content:center;
-      font-size:24px; box-shadow:0 6px 15px rgba(0,0,0,0.3);
+      font-size:22px; box-shadow:0 6px 15px rgba(0,0,0,0.3);
     }
-    .corner-deco{position:absolute; bottom:12px; right:16px; font-size:22px; opacity:0.85; pointer-events:none}
-    .note .title{font-size:23px; font-weight:700; margin:8px 0 12px; color:#9b1b1b; text-align:center}
-    .note .content{white-space:pre-wrap; font-size:17.5px; line-height:1.55; color:#2b2b2b}
-    .note .signature{text-align:center; margin-top:24px; font-size:14.5px; color:#7a2e2e; font-style:italic; font-weight:600}
+    .corner-deco{position:absolute; bottom:10px; right:14px; font-size:20px; opacity:0.85; pointer-events:none}
+    .note .title{font-size:21px; font-weight:700; margin:8px 0 12px; color:#9b1b1b; text-align:center}
+    .note .content{white-space:pre-wrap; font-size:16.5px; line-height:1.6; color:#2b2b2b; word-break:break-word}
+    .note .signature{text-align:center; margin-top:22px; font-size:14px; color:#7a2e2e; font-style:italic; font-weight:600}
 
     .edit-btn{
-      position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%;
+      position:fixed; bottom:20px; right:20px; width:50px; height:50px; border-radius:50%;
       background:var(--accent); border:2px solid var(--gold); cursor:pointer; display:flex; align-items:center;
-      justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.3);
-      transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index:20;
+      justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,0.35); z-index:120;
     }
-    .edit-btn:hover{transform:scale(1.15) rotate(90deg)}
-    .edit-btn svg{width:20px; height:20px; fill:white}
+    .edit-btn svg{width:22px; height:22px; fill:white}
 
     .panel{
-      background:rgba(255,255,255,0.96); border-radius:14px; padding:18px; box-shadow:0 14px 36px rgba(0,0,0,0.35);
-      display:none; position:fixed; top:52%; right:24px; transform:translateY(-50%); width:350px; max-height:86vh; overflow-y:auto;
-      z-index:100; backdrop-filter:blur(10px); border:2px solid rgba(244,196,48,0.5);
+      background:rgba(255,255,255,0.97); border-radius:16px; padding:18px; box-shadow:0 14px 36px rgba(0,0,0,0.4);
+      display:none; position:fixed; top:50%; right:20px; transform:translateY(-50%); width:350px; max-height:85dvh; overflow-y:auto;
+      z-index:110; border:2px solid rgba(244,196,48,0.5);
     }
-    .panel.show{display:block; animation:slideInRight 0.35s ease}
+    .panel.show{display:block}
     .panel h3{margin:0 0 10px 0; color:#9b1b1b}
     label{display:block; font-size:13px; margin:10px 0 5px; font-weight:600; color:#333}
-    input[type=text], textarea, select{width:100%; padding:9px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px}
-    input[type=file]{width:100%; font-size:12.5px; padding:6px; border:1px dashed #ccc; border-radius:8px; background:#fafafa; cursor:pointer}
-    input[type=text]:focus, textarea:focus, select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(214,40,40,0.12)}
+    input[type=text], textarea, select{width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ddd; font-size:15px}
+    input[type=file]{width:100%; font-size:13px; padding:8px; border:1px dashed #ccc; border-radius:8px; background:#fafafa}
     textarea{min-height:95px; resize:vertical}
-    .file-status{font-size:11.5px; color:#1b4332; margin-top:4px; font-weight:600}
+    .file-status{font-size:12px; color:#1b4332; margin-top:4px; font-weight:600}
     .hint{font-size:11.5px; color:#666; margin-top:3px; line-height:1.35}
 
-    .btn{appearance:none; border:0; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600; transition:all .2s ease; font-size:13px}
-    .btn:hover{transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.18)}
+    .btn{appearance:none; border:0; padding:12px 14px; border-radius:10px; cursor:pointer; font-weight:600; font-size:14px; touch-action:manipulation}
     .btn-primary{background:linear-gradient(135deg,#d62828,#a4161a); color:white; width:100%; margin-top:8px}
     .btn-ghost{background:#f8f9fa; border:1px solid #ddd; flex:1; color:#333}
 
     .colors, .icons{display:flex; gap:8px; margin-top:6px; flex-wrap:wrap}
-    .swatch{width:34px; height:34px; border-radius:8px; cursor:pointer; border:2px solid rgba(0,0,0,0.12); position:relative; transition:transform .2s}
-    .swatch:hover{transform:scale(1.12)}
+    .swatch{width:36px; height:36px; border-radius:8px; cursor:pointer; border:2px solid rgba(0,0,0,0.12); position:relative}
     .swatch.active{border-color:#d62828}
     .swatch.active:after{content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#9b1b1b; font-weight:bold}
 
-    .icon-btn{width:38px; height:38px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:20px; cursor:pointer; transition:all .2s}
-    .icon-btn:hover{transform:scale(1.1)}
+    .icon-btn{width:40px; height:40px; border-radius:8px; border:1px solid #ddd; background:#fff; font-size:20px; cursor:pointer}
     .icon-btn.active{border:2px solid #d62828; background:#fff0f0}
 
     .snowflake{
-      position:fixed; top:-20px; color:rgba(255,255,255,0.88); user-select:none; pointer-events:none;
-      z-index:5; text-shadow:0 0 6px rgba(255,255,255,0.7); animation:snowfall linear infinite;
+      position:fixed; top:-20px; color:rgba(255,255,255,0.85); user-select:none; pointer-events:none;
+      z-index:5; animation:snowfall linear infinite; will-change:transform;
     }
 
-    @keyframes twinkle{from{opacity:0.45; transform:scale(0.92)} to{opacity:1; transform:scale(1.08)}}
-    @keyframes slideInRight{from{opacity:0; transform:translateY(-50%) translateX(30px)} to{opacity:1; transform:translateY(-50%) translateX(0)}}
-    @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-9px) rotate(-1.5deg)}}
+    @keyframes twinkle{from{opacity:0.45} to{opacity:1}}
+    @keyframes float{0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)}}
     @keyframes snowfall{
-      0%{transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:0.95}
-      100%{transform:translateY(110vh) translateX(40px) rotate(360deg); opacity:0.25}
+      0%{transform:translate3d(0,-10vh,0) rotate(0deg); opacity:0.9}
+      100%{transform:translate3d(25px,110vh,0) rotate(360deg); opacity:0.2}
     }
 
     @media (max-width:880px){
-      .note{min-height:320px; padding:32px 22px 24px}
-      .panel{right:12px; left:12px; width:auto; top:auto; bottom:12px; transform:none; max-height:72vh}
+      .panel{right:12px; left:12px; width:auto; top:auto; bottom:80px; transform:none; max-height:70dvh}
     }
   </style>
 </head>
@@ -126,13 +118,14 @@
         <div class="signature" id="noteSignature">❄️ Gửi lời chúc ấm áp ❄️</div>
         <div class="corner-deco">🎁✨</div>
       </div>
-      <button id="editBtn" class="edit-btn" title="Mở/Đóng bảng chỉnh sửa">
-        <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
-      </button>
     </div>
 
+    <button id="editBtn" class="edit-btn" title="Mở/Đóng bảng chỉnh sửa">
+      <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
+    </button>
+
     <div class="panel show">
-      <h3>🎄 Soạn Thiệp & Nhúng MP3</h3>
+      <h3>🎄 Soạn Thiệp Mobile</h3>
 
       <label for="pageTitleInput">Tiêu đề tab trình duyệt</label>
       <input id="pageTitleInput" type="text" value="Lời Chúc Thi Tốt 🎄">
@@ -163,7 +156,7 @@
       <label for="musicFile">🎵 Chọn file nhạc nền (.mp3)</label>
       <input id="musicFile" type="file" accept="audio/*">
       <div id="musicStatus" class="file-status"></div>
-      <div class="hint">File MP3 sẽ được nhúng trực tiếp vào index.html. Nên chọn file nhẹ (dưới 5MB) để điện thoại tải nhanh.</div>
+      <div class="hint">Nên chọn file nhẹ (dưới 3MB) để mở bằng 4G trên điện thoại tải tức thì.</div>
 
       <label>Màu giấy thiệp</label>
       <div class="colors">
@@ -177,7 +170,7 @@
 
       <label for="fontSelect">Phông chữ</label>
       <select id="fontSelect">
-        <option value="Inter, system-ui, -apple-system, 'Segoe UI', Roboto">Inter (Hiện đại)</option>
+        <option value="Inter, system-ui, -apple-system, 'Segoe UI', Roboto">Inter (Dễ đọc trên điện thoại)</option>
         <option value="'Segoe Script', cursive">Segoe Script (Viết tay)</option>
         <option value="Georgia, 'Times New Roman', serif">Georgia (Cổ điển)</option>
       </select>
@@ -185,7 +178,7 @@
       <div style="margin-top:14px">
         <button id="downloadBtn" class="btn btn-primary">⬇ Tải bản chỉ xem (index.html)</button>
         <div style="display:flex; gap:8px; margin-top:8px">
-          <button id="saveBtn" class="btn btn-ghost">Lưu nháp chữ</button>
+          <button id="saveBtn" class="btn btn-ghost">Lưu nháp</button>
           <button id="resetBtn" class="btn btn-ghost">Đặt lại</button>
         </div>
       </div>
@@ -193,24 +186,24 @@
   </div>
 
 <script>
-const STORAGE_KEY = 'noel_embedded_mp3_v3';
+const STORAGE_KEY = 'noel_mobile_first_v4';
 
 const lightsEl = document.getElementById('lights');
-for (let i = 0; i < 16; i++) {
+for (let i = 0; i < 12; i++) {
   const b = document.createElement('div');
   b.className = 'bulb';
   lightsEl.appendChild(b);
 }
 
-const snowChars = ['❄', '❅', '❆', '•'];
-for (let i = 0; i < 28; i++) {
+const snowChars = ['❄', '❅', '•'];
+for (let i = 0; i < 18; i++) {
   const f = document.createElement('div');
   f.className = 'snowflake';
   f.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
   f.style.left = (Math.random() * 100) + 'vw';
-  f.style.fontSize = (10 + Math.random() * 14) + 'px';
-  f.style.animationDuration = (6 + Math.random() * 8) + 's';
-  f.style.animationDelay = (Math.random() * 8) + 's';
+  f.style.fontSize = (10 + Math.random() * 12) + 'px';
+  f.style.animationDuration = (7 + Math.random() * 7) + 's';
+  f.style.animationDelay = (Math.random() * 7) + 's';
   document.body.appendChild(f);
 }
 
@@ -233,17 +226,12 @@ let currentIcon = '🎄';
 let voiceDataUrl = '';
 let musicDataUrl = '';
 
-// Đọc file MP3 sang Base64 để nhúng thẳng vào HTML
 function readAudioFile(inputEl, statusEl, callback) {
   inputEl.addEventListener('change', (e) => {
     const file = e.target.files[0];
-    if (!file) {
-      callback('');
-      statusEl.textContent = '';
-      return;
-    }
+    if (!file) { callback(''); statusEl.textContent = ''; return; }
     const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-    statusEl.textContent = `⏳ Đang xử lý ${file.name} (${sizeMB} MB)...`;
+    statusEl.textContent = `⏳ Đang nhúng ${file.name} (${sizeMB} MB)...`;
     const reader = new FileReader();
     reader.onload = () => {
       callback(reader.result);
@@ -323,7 +311,7 @@ document.getElementById('saveBtn').addEventListener('click', () => {
   }));
   const btn = document.getElementById('saveBtn');
   btn.textContent = 'Đã lưu ✓';
-  setTimeout(() => btn.textContent = 'Lưu nháp chữ', 1200);
+  setTimeout(() => btn.textContent = 'Lưu nháp', 1200);
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
@@ -332,7 +320,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   location.reload();
 });
 
-// XUẤT FILE CHỈ XEM (READ-ONLY) ĐÃ NHÚNG SẴN MP3 BÊN TRONG
+// XUẤT FILE CHỈ XEM TỐI ƯU 100% CHO ĐIỆN THOẠI
 document.getElementById('downloadBtn').addEventListener('click', () => {
   const safePageTitle = escapeHTML(pageTitleInput.value || 'Lời Chúc Giáng Sinh');
   const safeTitle = escapeHTML(titleInput.value);
@@ -347,94 +335,98 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>${safePageTitle}</title>
   <style>
-    :root{ --accent:#d62828; --gold:#f4c430; --shadow:rgba(0,0,0,0.4); }
-    *{box-sizing:border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial}
+    :root{ --accent:#d62828; --gold:#f4c430; --shadow:rgba(0,0,0,0.42); }
+    *{box-sizing:border-box; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; -webkit-tap-highlight-color:transparent}
     body{
-      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center;
       background: radial-gradient(circle at top, #1b4332 0%, #0d261c 55%, #2b0b0e 100%);
-      padding:48px 20px 24px; overflow:hidden;
+      padding: calc(44px + env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));
+      overflow-x:hidden; overflow-y:auto;
     }
     .overlay{
       position:fixed; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center;
-      background: radial-gradient(circle at center, rgba(27,67,50,0.96), rgba(13,38,28,0.98));
-      text-align:center; padding:24px; transition:opacity .6s ease, visibility .6s ease;
+      background: radial-gradient(circle at center, rgba(27,67,50,0.97), rgba(13,38,28,0.99));
+      text-align:center; padding:24px; transition:opacity .5s ease, visibility .5s ease;
     }
     .overlay.hidden{opacity:0; visibility:hidden; pointer-events:none}
-    .gift-icon{font-size:68px; animation:bounce 1.6s infinite; margin-bottom:14px}
-    .overlay h2{color:#fffdf5; margin:0 0 8px; font-size:24px}
-    .overlay p{color:#d8f3dc; margin:0 0 24px; font-size:15px}
+    .gift-icon{font-size:64px; animation:bounce 1.6s infinite; margin-bottom:14px}
+    .overlay h2{color:#fffdf5; margin:0 0 8px; font-size:22px; line-height:1.35}
+    .overlay p{color:#d8f3dc; margin:0 0 26px; font-size:15px}
     .open-btn{
       background:linear-gradient(135deg,#d62828,#a4161a); color:white; border:2px solid var(--gold);
-      padding:14px 30px; border-radius:999px; font-size:17px; font-weight:700; cursor:pointer;
-      box-shadow:0 8px 25px rgba(214,40,40,0.5); transition:transform .2s ease;
+      min-height:52px; padding:14px 32px; border-radius:999px; font-size:17px; font-weight:700; cursor:pointer;
+      box-shadow:0 8px 24px rgba(214,40,40,0.5); touch-action:manipulation; transition:transform .15s ease;
     }
-    .open-btn:hover{transform:scale(1.06)}
+    .open-btn:active{transform:scale(0.96)}
+
     .lights{
-      position:fixed; top:0; left:0; width:100%; display:flex; justify-content:space-around;
-      padding:0 8px; pointer-events:none; z-index:50;
+      position:fixed; top:env(safe-area-inset-top); left:0; width:100%; display:flex; justify-content:space-around;
+      padding:0 6px; pointer-events:none; z-index:50;
     }
     .lights:before{
-      content:''; position:absolute; top:0; left:0; right:0; height:12px;
+      content:''; position:absolute; top:0; left:0; right:0; height:10px;
       border-bottom:2px solid rgba(255,255,255,0.22); border-radius:0 0 50% 50%;
     }
     .bulb{
-      width:12px; height:18px; border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;
-      margin-top:8px; position:relative; animation:twinkle 1.6s infinite alternate;
+      width:10px; height:15px; border-radius:50% 50% 50% 50% / 35% 35% 65% 65%;
+      margin-top:7px; position:relative; animation:twinkle 1.6s infinite alternate;
     }
-    .bulb:before{content:''; position:absolute; top:-4px; left:3px; width:6px; height:5px; background:#2c3e50; border-radius:2px}
-    .bulb:nth-child(4n+1){background:#ff4d4d; box-shadow:0 0 14px #ff4d4d; animation-delay:0s}
-    .bulb:nth-child(4n+2){background:#ffd166; box-shadow:0 0 14px #ffd166; animation-delay:.4s}
-    .bulb:nth-child(4n+3){background:#06d6a0; box-shadow:0 0 14px #06d6a0; animation-delay:.8s}
-    .bulb:nth-child(4n+4){background:#4cc9f0; box-shadow:0 0 14px #4cc9f0; animation-delay:1.2s}
-    .note-wrap{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; max-width:540px; z-index:10}
+    .bulb:before{content:''; position:absolute; top:-3px; left:2px; width:6px; height:4px; background:#2c3e50; border-radius:2px}
+    .bulb:nth-child(4n+1){background:#ff4d4d; box-shadow:0 0 10px #ff4d4d; animation-delay:0s}
+    .bulb:nth-child(4n+2){background:#ffd166; box-shadow:0 0 10px #ffd166; animation-delay:.4s}
+    .bulb:nth-child(4n+3){background:#06d6a0; box-shadow:0 0 10px #06d6a0; animation-delay:.8s}
+    .bulb:nth-child(4n+4){background:#4cc9f0; box-shadow:0 0 10px #4cc9f0; animation-delay:1.2s}
+
+    .note-wrap{position:relative; display:flex; flex-direction:column; align-items:center; width:100%; max-width:460px; z-index:10; margin:auto}
     .note{
-      width:100%; min-height:340px; background:${currentBg}; font-family:${safeFont};
-      border-radius:20px; padding:36px 28px 26px;
-      box-shadow: 0 20px 45px var(--shadow), 0 0 0 4px rgba(244,196,48,0.38);
+      width:100%; background:${currentBg}; font-family:${safeFont};
+      border-radius:20px; padding:34px 20px 24px;
+      box-shadow: 0 16px 36px var(--shadow), 0 0 0 3px rgba(244,196,48,0.38);
       border: 2px dashed rgba(214,40,40,0.35);
       position:relative; animation:float 4.5s ease-in-out infinite;
     }
     .note-badge{
       position:absolute; top:-22px; left:50%; transform:translateX(-50%);
-      width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#d62828,#9b1b1b);
+      width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#d62828,#9b1b1b);
       border:3px solid #f4c430; display:flex; align-items:center; justify-content:center;
-      font-size:24px; box-shadow:0 6px 15px rgba(0,0,0,0.3);
+      font-size:22px; box-shadow:0 6px 14px rgba(0,0,0,0.3);
     }
-    .corner-deco{position:absolute; bottom:12px; right:16px; font-size:22px; opacity:0.85; pointer-events:none}
-    .note .title{font-size:23px; font-weight:700; margin:8px 0 12px; color:#9b1b1b; text-align:center}
-    .note .content{white-space:pre-wrap; font-size:17.5px; line-height:1.55; color:#2b2b2b}
-    .note .signature{text-align:center; margin-top:22px; font-size:14.5px; color:#7a2e2e; font-style:italic; font-weight:600}
+    .corner-deco{position:absolute; bottom:10px; right:14px; font-size:19px; opacity:0.85; pointer-events:none}
+    .note .title{font-size:21px; font-weight:700; margin:6px 0 12px; color:#9b1b1b; text-align:center; line-height:1.35}
+    .note .content{white-space:pre-wrap; font-size:16.5px; line-height:1.62; color:#2b2b2b; word-break:break-word}
+    .note .signature{text-align:center; margin-top:20px; font-size:14px; color:#7a2e2e; font-style:italic; font-weight:600}
+
     .voice-bar{display:flex; justify-content:center; margin-top:18px}
     .voice-btn{
       background:rgba(214,40,40,0.1); color:#9b1b1b; border:1.5px solid rgba(214,40,40,0.35);
-      padding:8px 16px; border-radius:999px; font-size:13.5px; font-weight:600; cursor:pointer;
-      display:inline-flex; align-items:center; gap:6px; transition:all .2s ease;
+      min-height:44px; padding:10px 20px; border-radius:999px; font-size:14px; font-weight:600; cursor:pointer;
+      display:inline-flex; align-items:center; gap:6px; touch-action:manipulation; transition:all .2s ease;
     }
-    .voice-btn:hover{background:rgba(214,40,40,0.18)}
     .voice-btn.speaking{background:#d62828; color:white; border-color:#d62828}
+
     .music-btn{
-      position:fixed; bottom:22px; left:22px; width:50px; height:50px; border-radius:50%;
+      position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); left:18px; width:48px; height:48px; border-radius:50%;
       background:linear-gradient(135deg,#d62828,#9b1b1b); border:2px solid var(--gold);
       cursor:pointer; display:flex; align-items:center; justify-content:center;
-      box-shadow:0 6px 20px rgba(0,0,0,0.35); z-index:200; transition:transform .3s ease;
+      box-shadow:0 6px 18px rgba(0,0,0,0.35); z-index:200; touch-action:manipulation;
     }
-    .music-btn:hover{transform:scale(1.1)}
     .music-btn svg{width:20px; height:20px; fill:white}
     .music-btn.playing{animation:pulse 1.6s ease-in-out infinite}
+
     .snowflake{
-      position:fixed; top:-20px; color:rgba(255,255,255,0.9); user-select:none; pointer-events:none;
-      z-index:5; text-shadow:0 0 6px rgba(255,255,255,0.7); animation:snowfall linear infinite;
+      position:fixed; top:-20px; color:rgba(255,255,255,0.88); user-select:none; pointer-events:none;
+      z-index:5; animation:snowfall linear infinite; will-change:transform;
     }
-    @keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)}}
-    @keyframes twinkle{from{opacity:0.45; transform:scale(0.92)} to{opacity:1; transform:scale(1.08)}}
-    @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-9px) rotate(-1.5deg)}}
-    @keyframes pulse{0%,100%{box-shadow:0 6px 20px rgba(0,0,0,0.35)} 50%{box-shadow:0 0 28px rgba(244,196,48,0.8)}}
+    @keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}}
+    @keyframes twinkle{from{opacity:0.45} to{opacity:1}}
+    @keyframes float{0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)}}
+    @keyframes pulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,0.35)} 50%{box-shadow:0 0 22px rgba(244,196,48,0.8)}}
     @keyframes snowfall{
-      0%{transform:translateY(-10vh) translateX(0) rotate(0deg); opacity:0.95}
-      100%{transform:translateY(110vh) translateX(40px) rotate(360deg); opacity:0.2}
+      0%{transform:translate3d(0,-10vh,0) rotate(0deg); opacity:0.9}
+      100%{transform:translate3d(25px,110vh,0) rotate(360deg); opacity:0.2}
     }
   </style>
 </head>
@@ -448,13 +440,13 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
 
   <div class="lights" id="lights"></div>
 
-  ${hasMusic ? `<button id="musicBtn" class="music-btn" aria-label="Bật/tắt nhạc nền" title="Nhạc nền">
+  ${hasMusic ? `<button id="musicBtn" class="music-btn" aria-label="Bật/tắt nhạc nền">
     <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
     <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"></path></svg>
   </button>
-  <audio id="bgMusic" loop src="${musicDataUrl}"></audio>` : ''}
+  <audio id="bgMusic" loop playsinline src="${musicDataUrl}"></audio>` : ''}
 
-  ${hasVoice ? `<audio id="voiceAudio" preload="auto" src="${voiceDataUrl}"></audio>` : ''}
+  ${hasVoice ? `<audio id="voiceAudio" preload="auto" playsinline src="${voiceDataUrl}"></audio>` : ''}
 
   <div class="note-wrap">
     <div class="note">
@@ -469,7 +461,7 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
 
   <script>
     const lightsEl = document.getElementById('lights');
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 12; i++) {
       const b = document.createElement('div');
       b.className = 'bulb';
       lightsEl.appendChild(b);
@@ -539,15 +531,15 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
       });
     }
 
-    const snowChars = ['❄', '❅', '❆', '•'];
-    for (let i = 0; i < 36; i++) {
+    const snowChars = ['❄', '❅', '•'];
+    for (let i = 0; i < 20; i++) {
       const f = document.createElement('div');
       f.className = 'snowflake';
       f.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
       f.style.left = (Math.random() * 100) + 'vw';
-      f.style.fontSize = (10 + Math.random() * 16) + 'px';
-      f.style.animationDuration = (5 + Math.random() * 9) + 's';
-      f.style.animationDelay = (Math.random() * 8) + 's';
+      f.style.fontSize = (10 + Math.random() * 12) + 'px';
+      f.style.animationDuration = (6 + Math.random() * 7) + 's';
+      f.style.animationDelay = (Math.random() * 7) + 's';
       document.body.appendChild(f);
     }
   <\/script>
